@@ -1,0 +1,55 @@
+.{
+    .workspace = "github.byt3mage.hex",
+    .environments = .{
+        .rust = .{
+            .pkgs = .{
+                "s5g2mz2zr526hfvzf7si9ghsd221nn6z-rustup-1.29.1",
+                "j1938gsbvbhkyz4kbmvjk56r479mkw3s-gcc-wrapper-16.2.0",
+                "z565rgmn9vccv2h0g87z725pw610jmm8-gnumake-4.4.1",
+            },
+        },
+    },
+    .pipelines = .{
+        .fetch = .{
+            .in = .{"@src"},
+            .run = .{ .file = "build" },
+            .keep = .{
+                .target = "target/",
+                .rustup = ".rustup/",
+            },
+            .sibling = .{ .then = .kill },
+            .env = .{
+                .uses = .{"rust"},
+            },
+        },
+        .build = .{
+            .in = .{"@src"},
+            .keep = .{
+                .target = "target/",
+                .rustup = ".rustup/",
+            },
+            .tune = .{
+                .net = .{
+                    .private = true,
+                },
+            },
+            .sibling = .{ .then = .kill },
+            .env = .{
+                .uses = .{"rust"},
+            },
+        },
+        .@"test" = .{
+            .in = .{"@src"},
+            .out = .{},
+            .run = .{ .file = "test" },
+            .keep = .{
+                .target = "target/",
+                .rustup = ".rustup/",
+            },
+            .sibling = .{ .then = .kill },
+            .env = .{
+                .uses = .{"rust"},
+            },
+        },
+    },
+}
